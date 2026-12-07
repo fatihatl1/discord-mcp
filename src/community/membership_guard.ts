@@ -5,7 +5,7 @@
  * Phase 5 enforced this rule technically, with an internal Access-* role
  * layer a worker kept in sync. Phase 5.1 removes that layer -- the community
  * roles now key the category overwrites directly -- and the rule becomes
- * operational: an Admin assigns F3NTM / BULLHAUS / DVVV by hand, through a
+ * operational: an Admin assigns BULLHAUS / DVVV / GAMING by hand, through a
  * support ticket, only once MEMBER already exists. There is nothing left
  * for an automated worker to safely WRITE: the roles it would need to touch
  * (community identity, scoped admin) are exactly the ones a human assigned

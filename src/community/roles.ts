@@ -17,9 +17,13 @@
  * that: a role is gated exactly when holding it alone grants visibility
  * Discord cannot additionally condition on MEMBER.
  *
- * Phase 5.5 adds CHOBAN: a second GAMING-equivalent community access role
+ * Phase 5.5 added CHOBAN: a second GAMING-equivalent community access role
  * (same category/channel overwrites as GAMING, copied mechanically). It
- * grants real visibility on its own, so it is gated the same way GAMING is.
+ * granted real visibility on its own, so it was gated the same way GAMING
+ * is. Phase 5.6 removed both F3NTM and CHOBAN after the Owner confirmed
+ * every holder had already been migrated to GAMING live (holder count
+ * verified at exactly zero before deletion) -- GAMING is now the single
+ * consolidated Gaming community-access role.
  *
  * MEMBERSHIP_GATED_ROLE_NAMES exists so a lightweight, READ-ONLY audit (see
  * membership_guard.ts) can flag the rare case where the operational rule
@@ -41,12 +45,10 @@ export const MEMBER_ROLE_NAME = "MEMBER";
  * always retain full emergency control regardless of MEMBER.
  */
 export const MEMBERSHIP_GATED_ROLE_NAMES: readonly string[] = Object.freeze([
-  "F3NTM",
   "BULLHAUS",
   "DVVV",
   "TRADING",
   "GAMING",
-  "CHOBAN",
   "COACH",
   "ADMIN-GLOBAL",
   "ADMIN-BULLHAUS",

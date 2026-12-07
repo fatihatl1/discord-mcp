@@ -11,8 +11,11 @@
  * roles with real community visibility) and moved INNERCIRCLE out of it
  * (it became a pure cosmetic badge, alongside VIP).
  *
- * Phase 5.5 adds CHOBAN, a second GAMING-equivalent access role, to the
- * gated set for the same reason GAMING is gated.
+ * Phase 5.5 added CHOBAN, a second GAMING-equivalent access role, to the
+ * gated set for the same reason GAMING is gated. Phase 5.6 removed both
+ * F3NTM and CHOBAN after their live holders were confirmed migrated to
+ * GAMING (holder count verified at zero before each deletion) -- GAMING is
+ * now the single consolidated Gaming community-access role.
  */
 
 import { describe, expect, it } from "vitest";
@@ -29,7 +32,6 @@ const ID = {
   everyone: "100000000000000001",
   OWNER: "400000000000000001",
   MEMBER: "400000000000000002",
-  F3NTM: "400000000000000003",
   BULLHAUS: "400000000000000004",
   DVVV: "400000000000000005",
   INNERCIRCLE: "400000000000000006",
@@ -41,7 +43,6 @@ const ID = {
   TRADING: "400000000000000012",
   GAMING: "400000000000000013",
   VIP: "400000000000000014",
-  CHOBAN: "400000000000000015",
 } as const;
 
 function role(name: keyof typeof ID, position: number): APIRole {
@@ -112,9 +113,13 @@ describe("resolveGuardRoles", () => {
     expect(MEMBERSHIP_GATED_ROLE_NAMES).toContain("GAMING");
   });
 
-  it("CHOBAN is gated (Phase 5.5: GAMING-equivalent access role)", () => {
-    expect(MEMBERSHIP_GATED_ROLE_NAMES).toContain("CHOBAN");
-    expect([...resolved().gatedRoles.values()]).toContain("CHOBAN");
+  it("F3NTM and CHOBAN are no longer part of the gated set (Phase 5.6: removed, consolidated into GAMING)", () => {
+    expect(MEMBERSHIP_GATED_ROLE_NAMES).not.toContain("F3NTM");
+    expect(MEMBERSHIP_GATED_ROLE_NAMES).not.toContain("CHOBAN");
+  });
+
+  it("resolves exactly 9 gated roles after the Phase 5.6 consolidation", () => {
+    expect(MEMBERSHIP_GATED_ROLE_NAMES.length).toBe(9);
   });
 
   it("INNERCIRCLE is NOT gated (Phase 5.2: it became a pure cosmetic badge)", () => {
@@ -124,9 +129,9 @@ describe("resolveGuardRoles", () => {
 });
 
 describe("auditMembership -- flags violations", () => {
-  it("flags a human holding F3NTM without MEMBER", () => {
-    const v = auditMembership([human("1", "alice", [ID.F3NTM])], resolved());
-    expect(v).toEqual([{ userId: "1", username: "alice", rolesHeldWithoutMember: ["F3NTM"] }]);
+  it("flags a human holding BULLHAUS without MEMBER", () => {
+    const v = auditMembership([human("1", "alice", [ID.BULLHAUS])], resolved());
+    expect(v).toEqual([{ userId: "1", username: "alice", rolesHeldWithoutMember: ["BULLHAUS"] }]);
   });
 
   it("flags TRADING held without MEMBER", () => {
@@ -137,11 +142,6 @@ describe("auditMembership -- flags violations", () => {
   it("flags GAMING held without MEMBER", () => {
     const v = auditMembership([human("1", "alice", [ID.GAMING])], resolved());
     expect(v).toEqual([{ userId: "1", username: "alice", rolesHeldWithoutMember: ["GAMING"] }]);
-  });
-
-  it("flags CHOBAN held without MEMBER", () => {
-    const v = auditMembership([human("1", "alice", [ID.CHOBAN])], resolved());
-    expect(v).toEqual([{ userId: "1", username: "alice", rolesHeldWithoutMember: ["CHOBAN"] }]);
   });
 
   it("flags COACH held without MEMBER", () => {
@@ -165,7 +165,7 @@ describe("auditMembership -- flags violations", () => {
 
   it("flags multiple humans independently", () => {
     const v = auditMembership(
-      [human("1", "alice", [ID.F3NTM]), human("2", "boris", [ID.DVVV])],
+      [human("1", "alice", [ID.BULLHAUS]), human("2", "boris", [ID.DVVV])],
       resolved(),
     );
     expect(v.map((x) => x.username).sort()).toEqual(["alice", "boris"]);
@@ -183,10 +183,6 @@ describe("auditMembership -- does not flag", () => {
 
   it("MEMBER + GAMING", () => {
     expect(auditMembership([human("1", "alice", [ID.MEMBER, ID.GAMING])], resolved())).toEqual([]);
-  });
-
-  it("MEMBER + CHOBAN", () => {
-    expect(auditMembership([human("1", "alice", [ID.MEMBER, ID.CHOBAN])], resolved())).toEqual([]);
   });
 
   it("a human holding MEMBER alone", () => {
@@ -224,8 +220,8 @@ describe("auditMembership -- does not flag", () => {
     expect(v).toEqual([]);
   });
 
-  it("a CHOBAN bot account is ignored, even without MEMBER", () => {
-    const v = auditMembership([bot("9", "chobanbot", [ID.CHOBAN])], resolved());
+  it("a GAMING bot account is ignored, even without MEMBER", () => {
+    const v = auditMembership([bot("9", "gamingbot", [ID.GAMING])], resolved());
     expect(v).toEqual([]);
   });
 
@@ -237,12 +233,12 @@ describe("auditMembership -- does not flag", () => {
 
 describe("auditMembership -- purity and idempotence", () => {
   it("is a pure function: identical input produces identical output", () => {
-    const members = [human("1", "alice", [ID.F3NTM]), human("2", "boris", [ID.MEMBER, ID.DVVV])];
+    const members = [human("1", "alice", [ID.BULLHAUS]), human("2", "boris", [ID.MEMBER, ID.DVVV])];
     expect(auditMembership(members, resolved())).toEqual(auditMembership(members, resolved()));
   });
 
   it("never mutates the input member list", () => {
-    const members = [human("1", "alice", [ID.F3NTM])];
+    const members = [human("1", "alice", [ID.BULLHAUS])];
     const before = JSON.stringify(members);
     auditMembership(members, resolved());
     expect(JSON.stringify(members)).toBe(before);
